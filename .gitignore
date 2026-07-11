@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# env
+.env
+.env.local
+**/.env
+**/.env.local
+!**/.env.example
+
+# builds
+backend/dist/
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# logs
+*.log
+npm-debug.log*
+
+# os / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# misc
+*.tsbuildinfo
+.turbo/
