@@ -1,0 +1,36 @@
+# Run the whole app locally with one command:
+#   1. cp .env.docker.example .env   (then add your GEMINI_API_KEY)
+#   2. docker compose up --build
+#
+# Frontend → http://localhost:3000   Backend → http://localhost:4000
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_API_KEY_2: ${GEMINI_API_KEY_2:-}
+      GEMINI_API_KEY_3: ${GEMINI_API_KEY_3:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-latest}
+      BATCH_SIZE: ${BATCH_SIZE:-20}
+      CORS_ORIGIN: http://localhost:3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the client bundle at build time.
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy

@@ -109,6 +109,20 @@ npm run dev                 # http://localhost:3000
 
 Open **http://localhost:3000**, drop in a CSV, and hit **Confirm & extract**.
 
+### Or run everything with Docker
+
+Runs both services with one command — no local Node needed.
+
+```bash
+cp .env.docker.example .env   # then paste your GEMINI_API_KEY
+docker compose up --build
+```
+
+Frontend → **http://localhost:3000**, backend → **http://localhost:4000**. The
+frontend waits for the backend's health check before starting. (The frontend
+image bakes in `NEXT_PUBLIC_API_URL=http://localhost:4000` at build time via a
+compose build arg.)
+
 ### Environment variables
 
 **Backend** (`backend/.env`)
