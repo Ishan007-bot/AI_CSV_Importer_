@@ -2,6 +2,142 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Aesthetic: "data lab / extraction console".
+  Deep near-black canvas, phosphor-green signal accent, warm amber for skips.
+  Monospace for structure, a geometric sans for reading.
+*/
 :root {
-  color-scheme: light dark;
+  --bg: #0a0e0d;
+  --bg-elev: #101614;
+  --bg-elev-2: #151d1a;
+  --line: #1e2b27;
+  --line-bright: #2b3d38;
+  --text: #e6f0ec;
+  --text-dim: #8ba39a;
+  --text-faint: #5a6f68;
+  --signal: #3ff08e; /* phosphor green — "extraction" */
+  --signal-dim: #1c8f56;
+  --amber: #f0b03f; /* skipped / warnings */
+  --amber-dim: #7a5a1e;
+  --danger: #f0603f;
+  --radius: 4px;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-feature-settings: "ss01", "cv01", "cv02";
+  /* Grid-lined atmosphere + a soft signal glow bleeding from top */
+  background-image:
+    radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(63, 240, 142, 0.08),
+      transparent 60%
+    ),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 100% 100%, 46px 46px, 46px 46px;
+  background-position: 0 0, 0 0, 0 0;
+  background-attachment: fixed;
+}
+
+/* Fine grain overlay for texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--signal);
+  color: #04120a;
+}
+
+/* Custom scrollbars — thin, on-theme */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-elev);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-bright);
+  border-radius: 999px;
+  border: 2px solid var(--bg-elev);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--signal-dim);
+}
+
+@layer utilities {
+  .font-mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+  .font-sans {
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+  .text-signal {
+    color: var(--signal);
+  }
+  .bg-signal {
+    background: var(--signal);
+  }
+  .glow-signal {
+    box-shadow: 0 0 0 1px var(--signal-dim), 0 0 24px -6px var(--signal);
+  }
+  .surface {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+  }
+}
+
+/* Staggered entrance for orchestrated page load */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes scanline {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
 }
