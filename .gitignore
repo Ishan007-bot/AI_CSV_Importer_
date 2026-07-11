@@ -28,3 +28,6 @@ Thumbs.db
 # misc
 *.tsbuildinfo
 .turbo/
+
+# local sample CSVs (kept out of the repo)
+samples/

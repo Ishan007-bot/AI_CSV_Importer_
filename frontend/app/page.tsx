@@ -3,24 +3,47 @@
 import { useState } from "react";
 import { UploadZone } from "@/components/UploadZone";
 import { PreviewTable } from "@/components/PreviewTable";
+import { ExtractingOverlay } from "@/components/ExtractingOverlay";
+import { ResultView } from "@/components/ResultView";
 import { Button } from "@/components/ui/Button";
-import type { ParsedCsv } from "@/lib/types";
+import { importRows, ApiError } from "@/lib/api";
+import { downloadCrmCsv } from "@/lib/exportCsv";
+import type { ParsedCsv, ImportResult } from "@/lib/types";
 
-type Stage = "upload" | "preview";
+type Stage = "upload" | "preview" | "extracting" | "result";
 
 export default function Home() {
   const [csv, setCsv] = useState<ParsedCsv | null>(null);
   const [stage, setStage] = useState<Stage>("upload");
+  const [result, setResult] = useState<ImportResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const reset = () => {
     setCsv(null);
+    setResult(null);
+    setError(null);
     setStage("upload");
+  };
+
+  const confirm = async () => {
+    if (!csv) return;
+    setError(null);
+    setStage("extracting");
+    try {
+      const res = await importRows(csv.rows);
+      setResult(res);
+      setStage("result");
+    } catch (e) {
+      setError(
+        e instanceof ApiError ? e.message : "Something went wrong during extraction."
+      );
+      setStage("preview");
+    }
   };
 
   return (
     <main className="relative z-[2] mx-auto flex min-h-screen max-w-6xl flex-col px-5 py-10 sm:px-8">
       <Header />
-
       <StepRail stage={stage} />
 
       <section className="mt-10 flex-1">
@@ -37,7 +60,7 @@ export default function Home() {
 
         {stage === "preview" && csv && (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-4 animate-rise">
+            <div className="animate-rise flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
                   Source file
@@ -46,28 +69,55 @@ export default function Home() {
                   {csv.fileName}
                 </h2>
                 <p className="mt-1 font-sans text-sm text-[var(--text-dim)]">
-                  {csv.rows.length.toLocaleString()} rows ·{" "}
-                  {csv.headers.length} columns detected — no AI has run yet.
+                  {csv.rows.length.toLocaleString()} rows · {csv.headers.length}{" "}
+                  columns detected — no AI has run yet.
                 </p>
               </div>
               <div className="flex gap-3">
                 <Button variant="ghost" onClick={reset}>
                   ← Change file
                 </Button>
+                <Button onClick={confirm}>Confirm &amp; extract →</Button>
+              </div>
+            </div>
+
+            {error && <ErrorBanner message={error} />}
+            <PreviewTable csv={csv} />
+          </div>
+        )}
+
+        {stage === "extracting" && csv && (
+          <ExtractingOverlay rowCount={csv.rows.length} />
+        )}
+
+        {stage === "result" && result && csv && (
+          <div className="space-y-6">
+            <div className="animate-rise flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
+                  Extraction complete
+                </p>
+                <h2 className="mt-1 font-mono text-lg text-signal">
+                  {csv.fileName}
+                </h2>
+                <p className="mt-1 font-sans text-sm text-[var(--text-dim)]">
+                  Mapped into GrowEasy CRM format.
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <Button variant="ghost" onClick={reset}>
+                  Import another
+                </Button>
                 <Button
-                  onClick={() => {
-                    // Phase 4 wires this to the backend.
-                    alert(
-                      "Confirm → backend import lands in Phase 4."
-                    );
-                  }}
+                  onClick={() => downloadCrmCsv(result.imported, csv.fileName)}
+                  disabled={result.imported.length === 0}
                 >
-                  Confirm & extract →
+                  ↓ Download CRM CSV
                 </Button>
               </div>
             </div>
 
-            <PreviewTable csv={csv} />
+            <ResultView result={result} />
           </div>
         )}
       </section>
@@ -77,9 +127,18 @@ export default function Home() {
   );
 }
 
+function ErrorBanner({ message }: { message: string }) {
+  return (
+    <div className="animate-rise flex items-center gap-2 rounded-md border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-4 py-3 font-mono text-xs text-[var(--danger)]">
+      <span className="text-base leading-none">⚠</span>
+      {message}
+    </div>
+  );
+}
+
 function Header() {
   return (
-    <header className="flex items-center justify-between border-b border-[var(--line)] pb-6 animate-rise">
+    <header className="animate-rise flex items-center justify-between border-b border-[var(--line)] pb-6">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-md border border-[var(--signal-dim)] bg-[var(--bg-elev)] text-signal">
           <span className="pulse-dot text-lg leading-none">◈</span>
@@ -114,10 +173,17 @@ function StepRail({ stage }: { stage: Stage }) {
     { key: "extract", label: "Extract" },
     { key: "result", label: "Result" },
   ];
-  const activeIndex = stage === "upload" ? 0 : 1;
+  const activeIndex =
+    stage === "upload"
+      ? 0
+      : stage === "preview"
+        ? 1
+        : stage === "extracting"
+          ? 2
+          : 3;
 
   return (
-    <nav className="mt-8 flex items-center gap-2 animate-rise">
+    <nav className="animate-rise mt-8 flex items-center gap-2">
       {steps.map((s, i) => {
         const done = i < activeIndex;
         const active = i === activeIndex;
@@ -141,7 +207,7 @@ function StepRail({ stage }: { stage: Stage }) {
                       : "border-[var(--line-bright)]"
                 }`}
               >
-                {done ? "✓" : String(i + 1).padStart(2, "0").slice(-1)}
+                {done ? "✓" : i + 1}
               </span>
               <span className="hidden sm:inline">{s.label}</span>
             </div>
