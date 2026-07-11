@@ -5,20 +5,20 @@ import importRouter from "./routes/import.js";
 
 const app = express();
 
-app.use(
-  cors({
-    origin: (origin, callback) =>
-      isAllowedOrigin(origin)
-        ? callback(null, true)
-        : callback(new Error(`Origin ${origin} not allowed by CORS`)),
-  })
-);
-app.use(express.json({ limit: "10mb" }));
-
-// Health check
+// Health check — always reachable, never CORS-gated (used by Render probes).
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+// CORS: allow configured origins. A disallowed origin simply gets no CORS
+// headers (browser blocks it) rather than a thrown 500 — non-browser clients
+// (no Origin header) are always allowed through.
+app.use(
+  cors({
+    origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
+  })
+);
+app.use(express.json({ limit: "10mb" }));
 
 // CRM import API
 app.use("/api", importRouter);

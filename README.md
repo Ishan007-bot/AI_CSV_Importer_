@@ -9,8 +9,12 @@ maps the columns into the fixed GrowEasy CRM schema.
 > structures into a fixed schema **accurately** — including messy, ambiguous, and
 > multi-value data.
 
-**Live app:** _add Vercel URL after deploy_
-**Backend API:** _add Render URL after deploy_
+**Live app:** https://ai-csv-importer-seven.vercel.app
+**Backend API:** https://ai-csv-importer-tudg.onrender.com
+
+> ⚠️ The backend runs on Render's free tier, which sleeps after ~15 min of
+> inactivity. The first request after a sleep takes ~30–50s to wake the service;
+> subsequent requests are fast.
 
 Built and maintained by [Ishan Ganguly](https://github.com/Ishan007-bot).
 
