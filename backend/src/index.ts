@@ -1,11 +1,18 @@
 import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
-import { config } from "./config.js";
+import { config, isAllowedOrigin } from "./config.js";
 import importRouter from "./routes/import.js";
 
 const app = express();
 
-app.use(cors({ origin: config.corsOrigins }));
+app.use(
+  cors({
+    origin: (origin, callback) =>
+      isAllowedOrigin(origin)
+        ? callback(null, true)
+        : callback(new Error(`Origin ${origin} not allowed by CORS`)),
+  })
+);
 app.use(express.json({ limit: "10mb" }));
 
 // Health check

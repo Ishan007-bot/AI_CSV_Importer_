@@ -27,3 +27,14 @@ export const config = {
     .filter(Boolean),
   batchSize: Number(process.env.BATCH_SIZE) || 20,
 };
+
+/**
+ * CORS origin check. Allows configured origins exactly, plus (when the config
+ * contains "*") any origin. Requests with no Origin header (curl, health checks,
+ * same-origin) are always allowed.
+ */
+export function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) return true;
+  if (config.corsOrigins.includes("*")) return true;
+  return config.corsOrigins.includes(origin);
+}
