@@ -9,8 +9,10 @@ maps the columns into the fixed GrowEasy CRM schema.
 > structures into a fixed schema **accurately** — including messy, ambiguous, and
 > multi-value data.
 
-**Live app:** _add Vercel URL_
-**Backend API:** _add Render URL_
+**Live app:** _add Vercel URL after deploy_
+**Backend API:** _add Render URL after deploy_
+
+Built and maintained by [Ishan Ganguly](https://github.com/Ishan007-bot).
 
 ---
 
